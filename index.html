@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Vyntro</title>
+    <meta
+      name="description"
+      content="Libre at offline na expense tracker para sa mga Pilipino."
+    />
+    <meta name="theme-color" content="#090B0A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Vyntro" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Apply saved theme/language before first paint to avoid a flash.
+      try {
+        var p = JSON.parse(localStorage.getItem('kg.prefs') || '{}')
+        var el = document.documentElement
+        if (p.theme === 'light' || p.theme === 'dark') el.setAttribute('data-theme', p.theme)
+        if (p.language) el.setAttribute('lang', p.language === 'fil' ? 'fil' : 'en')
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/src/styles/splash.css" />
+  </head>
+  <body>
+    <div id="splash" role="status" aria-label="Vyntro">
+      <div class="mark">
+        <img class="art" src="/brand/vyntro-icon-dark.png" width="520" height="364" alt="" />
+        <svg viewBox="0 0 520 364" aria-hidden="true"><path class="ring" pathLength="1" d="M279,84 L242,84 L238,87 L236,91 L236,225 L237,226 L242,225 L283,206 L285,203 L285,93 L283,87Z"/><path class="ring" pathLength="1" d="M340,42 L298,42 L294,45 L292,49 L292,198 L293,199 L296,199 L324,184 L344,172 L346,169 L346,48Z"/><path class="ring" pathLength="1" d="M519,119 L502,31 L482,46 L425,84 L426,85 L452,85 L459,87 L459,91 L453,102 L440,118 L429,129 L426,129 L421,132 L411,141 L368,172 L318,202 L263,230 L256,232 L238,241 L229,243 L191,186 L147,116 L138,109 L130,105 L122,103 L0,103 L9,116 L15,128 L100,269 L104,273 L118,278 L130,278 L131,279 L145,277 L155,277 L156,278 L143,282 L125,285 L99,285 L91,283 L79,275 L75,267 L76,255 L72,268 L72,275 L74,282 L77,288 L85,296 L97,302 L111,305 L124,305 L126,307 L155,356 L162,362 L166,363 L295,363 L312,359 L326,351 L339,339 L348,327 L431,193 L433,188 L436,185 L439,178 L459,159 L478,134 L487,115 L491,99 L494,98Z"/><path class="ring" pathLength="1" d="M406,0 L364,0 L358,4 L356,9 L356,159 L358,162 L369,156 L389,142 L410,125 L414,120 L414,8 L413,5 L409,1Z"/></svg>
+      </div>
+      <img class="word" src="/brand/vyntro-wordmark-dark.png" width="800" height="106" alt="Vyntro" />
+      <div class="sub"><span>Your money, in view and in control</span></div>
+      <div class="line"></div>
+      <div class="tag"><span>Free &amp; Offline Money Tracker</span></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

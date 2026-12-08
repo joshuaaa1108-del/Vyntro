@@ -1,0 +1,77 @@
+/* Splash: always ink-dark so it continues straight from the OS launch screen
+   (the PWA manifest uses the same #090B0A), then fades into the light or dark app. */
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+  background: #090b0a;
+  color: #eef3f0;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  transition: opacity 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#splash.done { opacity: 0; pointer-events: none; }
+#splash .mark { position: relative; width: 190px; aspect-ratio: 520 / 364; }
+#splash .mark > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 1. the outline traces itself  2. the logo fills in  3. the wordmark fades in */
+#splash .ring {
+  fill: none; stroke: #b4ee06; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+  animation: sp-trace 850ms cubic-bezier(0.55, 0, 0.25, 1) both, sp-ring-out 380ms 1000ms ease-out forwards;
+}
+#splash .art { animation: sp-fill 520ms 750ms ease-out both; }
+#splash .word { width: min(250px, 66vw); height: auto; margin-top: 30px; animation: sp-fade 560ms 1250ms both; }
+#splash .sub {
+  margin-top: 14px;
+  max-width: 280px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  color: rgb(238 243 240 / 72%);
+  animation: sp-fade 700ms 1500ms both;
+}
+#splash .line {
+  position: relative;
+  width: 96px;
+  height: 2px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(238 243 240 / 14%);
+  animation: sp-fade 400ms 1800ms both;
+}
+#splash .line::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  border-radius: 2px;
+  background: #b4ee06;
+  animation: sp-run 1100ms 1850ms cubic-bezier(0.5, 0, 0.3, 1) infinite;
+}
+#splash .tag {
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 36px);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(238 243 240 / 45%);
+  animation: sp-fade 600ms 2000ms both;
+}
+@keyframes sp-trace { from { stroke-dashoffset: 1; } }
+@keyframes sp-fill { from { opacity: 0; } }
+@keyframes sp-ring-out { to { opacity: 0; } }
+@keyframes sp-up { from { opacity: 0; transform: translateY(14px); } }
+@keyframes sp-down { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes sp-fade { from { opacity: 0; transform: translateY(6px); } }
+@keyframes sp-run { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  #splash *, #splash { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  #splash .line::after { animation: none; width: 100%; }
+}
