@@ -76,7 +76,7 @@ p {
   min-height: 100%;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-5)
-    calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space-6));
+    calc(var(--nav-height) + var(--nav-float) + env(safe-area-inset-bottom) + var(--space-6));
 }
 .app.no-nav {
   padding-bottom: calc(env(safe-area-inset-bottom) + var(--space-6));
@@ -321,26 +321,33 @@ p {
   width: 28%;
 }
 
-/* ---------- Bottom navigation ---------- */
+/* ---------- Bottom navigation: a floating, rounded (oblong) bar ---------- */
 .nav {
   position: fixed;
   inset: auto 0 0 0;
   z-index: 10;
   display: flex;
   justify-content: center;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
-  backdrop-filter: blur(18px) saturate(1.4);
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  padding: 0 var(--space-4) calc(env(safe-area-inset-bottom) + var(--nav-float));
+  pointer-events: none; /* only the bar itself takes taps, the gaps around it stay clickable-through */
 }
 .nav-inner {
   display: grid;
-  grid-template-columns: 1fr 1fr 72px 1fr 1fr;
+  grid-template-columns: 1fr 1fr 64px 1fr 1fr;
   align-items: center;
   width: 100%;
-  max-width: var(--app-w);
+  max-width: min(calc(var(--app-w) - 2 * var(--space-4)), 420px);
   height: var(--nav-height);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow:
+    0 14px 32px -12px rgb(0 0 0 / 28%),
+    0 2px 6px -2px rgb(0 0 0 / 12%);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  pointer-events: auto;
 }
 .tab {
   position: relative;
@@ -355,17 +362,18 @@ p {
   font-weight: 600;
   transition: color 150ms var(--ease);
 }
+.tab > * {
+  position: relative;
+}
 .tab.active {
   color: var(--text);
 }
 .tab.active::before {
   content: '';
   position: absolute;
-  top: -1px;
-  width: 22px;
-  height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: var(--brand);
+  inset: 8px 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 .nav .add {
   display: grid;
@@ -373,7 +381,7 @@ p {
   justify-self: center;
   width: 50px;
   height: 50px;
-  border-radius: 17px;
+  border-radius: 50%;
   background: var(--brand);
   color: var(--on-brand);
   transition: transform 140ms var(--ease);
@@ -848,7 +856,7 @@ a.row:active {
   position: fixed;
   z-index: 50;
   left: 50%;
-  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 16px);
+  bottom: calc(var(--nav-height) + var(--nav-float) + env(safe-area-inset-bottom) + 14px);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1021,10 +1029,13 @@ html[data-theme='dark'] .brand-dark {
     transparent 100%
   );
   transform: translateX(-130%) skewX(-18deg);
+  opacity: 0; /* GSAP shows it only while it is sweeping across */
   /* no transition here: when the pointer leaves, the glare snaps back to its start */
 }
 .hero-card .label {
-  color: rgb(255 255 255 / 72%);
+  color: rgb(255 255 255 / 84%);
+  font-size: 12px;
+  font-weight: 800;
 }
 .hero-card .balance {
   color: #fff;
@@ -1048,7 +1059,13 @@ html[data-theme='dark'] .brand-dark {
   background: #ff9b86;
 }
 .hero-card .flow-legend .name {
-  color: rgb(255 255 255 / 78%);
+  color: rgb(255 255 255 / 90%);
+  font-size: 14px;
+  font-weight: 700;
+}
+.hero-card .flow-legend .value {
+  font-size: 20px;
+  font-weight: 800;
 }
 .hero-card .flow-legend .value.income {
   color: #b4ee06;
@@ -1356,9 +1373,9 @@ html[data-theme='dark'] .brand-dark {
 
 .hero-card .across {
   margin-top: 6px;
-  color: rgb(255 255 255 / 66%);
-  font-size: 13px;
-  font-weight: 600;
+  color: rgb(255 255 255 / 86%);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .acct-pick {
@@ -1406,8 +1423,9 @@ html[data-theme='dark'] .brand-dark {
 }
 .hero-card .gauge .sub {
   margin-top: 4px;
-  font-size: 12px;
-  opacity: 0.75;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.88;
 }
 
 /* ---------- How it works ---------- */
@@ -1949,3 +1967,53 @@ html[data-theme='dark'] .brand-dark {
 .gs-36 { width: 36px; height: 36px; font-size: 13px; }
 .gs-40 { width: 40px; height: 40px; font-size: 14.4px; }
 .flag img { display: block; }
+
+/* ---------- Tapping the active tab: icon -> up arrow, scroll to top, "Updating" pill ---------- */
+.tab-icon {
+  position: relative;
+  display: grid;
+  width: 21px;
+  height: 21px;
+}
+.tab-icon .ti {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+.tab-icon .ti.arrow {
+  opacity: 0;
+  visibility: hidden;
+}
+.updating-pill {
+  position: fixed;
+  z-index: 60;
+  top: calc(env(safe-area-inset-top) + 12px);
+  inset-inline: 0;
+  width: max-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px 9px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 45%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.updating-pill .ring {
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: light-dark(#b4ee06, #3f7a00);
+  border-radius: 50%;
+}
+@media print {
+  .updating-pill {
+    display: none !important;
+  }
+}

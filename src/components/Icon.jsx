@@ -2,6 +2,7 @@ import {
   Archive,
   ArchiveRestore,
   ArrowLeftRight,
+  ArrowUp,
   ChartColumn,
   Check,
   ChevronLeft,
@@ -41,6 +42,7 @@ const ICONS = {
   download: Download,
   swap: ArrowLeftRight,
   send: Send,
+  up: ArrowUp,
 }
 
 export default function Icon({ name, size = 22, strokeWidth = 1.9, ...rest }) {
