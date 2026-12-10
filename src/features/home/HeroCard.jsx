@@ -7,12 +7,16 @@ import { usePrefs } from '../../lib/prefs'
 
 const SHADOW = '0 1px 0 rgb(255 255 255 / 14%) inset, 0 10px 28px -10px rgb(10 58 134 / 55%)'
 const SHADOW_UP = '0 1px 0 rgb(255 255 255 / 18%) inset, 0 18px 36px -12px rgb(10 58 134 / 65%)'
-const GLARE_FROM = { xPercent: -130, skewX: -18 }
+// The glare waits invisible off the left edge, crosses fast (it speeds up, never slows near the end),
+// leaves the card completely, and is hidden again so nothing is ever left sitting in a corner.
+const GLARE_FROM = { xPercent: -130, skewX: -18, autoAlpha: 0 }
+const GLARE_GO = { xPercent: 420, skewX: -18, autoAlpha: 1 }
+const SWEEP = 0.6
 
 /**
  * The Total funds card. Its motion, all GSAP:
  *  - the numbers count up, and the half-ring gauge sweeps to its value
- *  - with a mouse: hovering lifts the card and a glare sweeps across once, then resets without animating back
+ *  - with a mouse: hovering lifts the card and a glare sweeps across once (fast, then hidden), then resets without animating back
  *  - on touch screens: the glare sweeps by itself every 2.5s, and pressing the card lifts it
  */
 export default function HeroCard({ balance, income, expense, spentPct, accountCount, monthLabel }) {
@@ -53,10 +57,12 @@ export default function HeroCard({ balance, income, expense, spentPct, accountCo
     mm.add('(hover: hover)', () => {
       const enter = () => {
         lift(true)
-        gsap.fromTo(glare, GLARE_FROM, { xPercent: 300, skewX: -18, duration: 1.1, ease: 'power2.inOut', overwrite: true })
+        gsap.killTweensOf(glare)
+        gsap.fromTo(glare, { ...GLARE_FROM, autoAlpha: 1 }, { ...GLARE_GO, duration: SWEEP, ease: 'power1.in', onComplete: () => gsap.set(glare, GLARE_FROM) })
       }
       const leave = () => {
         lift(false)
+        gsap.killTweensOf(glare)
         gsap.set(glare, GLARE_FROM) // the glare resets at once instead of sweeping back
       }
       el.addEventListener('pointerenter', enter)
@@ -70,8 +76,9 @@ export default function HeroCard({ balance, income, expense, spentPct, accountCo
     mm.add('(hover: none)', () => {
       const loop = gsap
         .timeline({ repeat: -1 })
-        .fromTo(glare, GLARE_FROM, { xPercent: 300, skewX: -18, duration: 1.1, ease: 'power2.inOut' })
-        .to({}, { duration: 1.4 })
+        .fromTo(glare, { ...GLARE_FROM, autoAlpha: 1 }, { ...GLARE_GO, duration: SWEEP, ease: 'power1.in' })
+        .set(glare, GLARE_FROM)
+        .to({}, { duration: 1.9 })
       const down = () => lift(true)
       const up = () => lift(false)
       el.addEventListener('pointerdown', down)

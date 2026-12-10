@@ -8,7 +8,8 @@
     "transactions": "Activity",
     "add": "Add",
     "budgets": "Budgets",
-    "summary": "Summary"
+    "summary": "Summary",
+    "updating": "Updating"
   },
   "home": {
     "balance": "Total funds",
